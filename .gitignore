@@ -1,3 +1,4 @@
 __pycache__/
 key_git*
 tmp
+.idea/*
