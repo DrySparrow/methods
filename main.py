@@ -301,9 +301,27 @@ class CompilerApp(tk.Tk):
 	def show_info_window(self, title, content):
 		win = tk.Toplevel(self)
 		win.title(title)
-		win.geometry("650x450")
-		txt = tk.Text(win, wrap="word", font=("Consolas", 11))
+		win.geometry("780x620")  # Увеличили окно, чтобы схема помещалась без обрезки
+
+		# Добавляем вертикальную прокрутку на случай, если текст с картинкой не влезут по высоте
+		scrollbar = ttk.Scrollbar(win, orient="vertical")
+		scrollbar.pack(side="right", fill="y")
+
+		txt = tk.Text(win, wrap="word", font=("Consolas", 11), yscrollcommand=scrollbar.set)
+		scrollbar.config(command=txt.yview)
+
 		txt.insert("1.0", content)
+
+		# Если открыт пункт "Метод анализа", вставляем схему после текста
+		if title == "Метод анализа":
+			img_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scheme.png")
+			if os.path.exists(img_path):
+				img = tk.PhotoImage(file=img_path)
+				# Привязываем ссылку на картинку к виджету, иначе сборщик мусора Python её удалит
+				txt.image_ref = img
+				txt.insert("end", "\n\n")
+				txt.image_create("end", image=img)
+
 		txt.config(state="disabled")
 		txt.pack(expand=True, fill="both")
 
